@@ -31,7 +31,7 @@ export function SubjectItem({ subject, handelSelect, currentSelect }) {
 
                             <Button onClick={(e) => handelSelect(item.subject_id)} variant="outline" size="sm" className={`cursor-pointer`}>
                                 <X />
-                                Cancel
+                                Cance
                             </Button>
                         ) : (
                             <Button onClick={(e) => handelSelect(item.subject_id)} variant="outline" size="sm" className={`bg-primary hover:bg-primary/70  cursor-pointer`}>
