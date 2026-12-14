@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -9,7 +10,7 @@ import { toast } from 'sonner'
 export default function Semester() {
 
     const field = [
-        "Sem ID", "Sem Code", "Sem Name", "Academy Year", "Action"
+        "Sem ID", "Sem Code", "Sem Name", "Academy Year", "Start", "End", "Action"
     ]
     const Option = [
         {
@@ -22,25 +23,15 @@ export default function Semester() {
         }
     ]
 
-    const data = [
-        {
-            id: 1,
-            sem_id: "UNQ-SEM-2026-2027",
-            sem_code: "SEM-2026-2027",
-            ac_year: "2026-2027",
-            sem_name: "1ST SAME"
-        }
-    ]
-    // const Section = [
-    //     { academic_id: null, academic_code: null, academic_name: "Select Section" },
-    //     { academic_id: "AC-001-2026-2027", academic_code: "AC-001", academic_name: "2026-2027" },
-    //     { academic_id: "AC-001-2027-2028", academic_code: "AC-001", academic_name: "2027-2028" },
-    // ]
+    const [semData, setSemData] = useState()
+
+
     const [academic, setAcademic] = useState([])
 
 
     useEffect(() => {
         handelAcademic()
+        handelGetSem()
     }, [])
 
     const handelAcademic = async () => {
@@ -62,19 +53,49 @@ export default function Semester() {
     const [startMonth, setStartMonth] = useState()
     const [endMonth, setEndMonth] = useState()
 
+    const nextPreviewNumber = (semData?.length || 0) + 1;
+    const previewSemId = `SEM-${String(nextPreviewNumber).padStart(5, '0')}`;
+
+    const newData = {
+        sem_id: previewSemId,
+        sem_code: `SEM-${acid}`,
+        ac_id: acid,
+        sem_name: semname,
+        start: startMonth,
+        end: endMonth
+    }
+
     const handelApiCallSem = async () => {
         const res = await axios.post("/api/v2/superadmin/student/create/semester", {
-            semname, acid,startMonth,endMonth
+            semname, acid, startMonth, endMonth
         })
         if (!res.status === 200) {
             return toast.error(res.data.message || "Server error")
         }
+        console.log(newData)
+        setSemData((prv) => [...prv, newData])
         toast.success(res.data.message || "Semester Genrete Succesfull")
     }
 
     const month = [
         "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
     ]
+
+
+    // get sem-data//
+    const handelGetSem = async () => {
+        const res = await axios.get("/api/v2/superadmin/student/create/semester")
+        if (!res.status === 200) {
+            return toast.error(res.data.message || "server error")
+        }
+
+        setSemData(Array.isArray(res.data.result)
+            ? res.data.result
+            : res.data.result
+                ? [res.data.result]
+                : []
+        )
+    }
     return (
         <div className='grid lg:grid-cols-2 gap-6 '>
             <form className='grid gap-4'>
@@ -97,7 +118,7 @@ export default function Semester() {
                                 <SelectTrigger id="checkout-exp-month-ts6"
                                     className={"bg-white"}
                                 >
-                                    <SelectValue />
+                                    <SelectValue  placeholder="Select Academic"  />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectGroup>
@@ -155,11 +176,11 @@ export default function Semester() {
                     </Field>
                 </FieldGroup>
                 <div className='w-full '>
-                    <Button onClick={(e) => handelApiCallSem()}>Submit</Button>
+                    <Button className={"cursor-pointer"} onClick={(e) => handelApiCallSem()}>Submit</Button>
                 </div>
             </form>
             <div>
-                <Tablelist fieldList={field} option={Option} data={data} />
+                <Tablelist fieldList={field} option={Option} data={semData} />
             </div>
         </div>
     )

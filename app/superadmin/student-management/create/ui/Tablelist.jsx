@@ -30,13 +30,16 @@ export function Tablelist({ fieldList, data, option }) {
             </TableHeader>
             <TableBody>
 
-                {data.map((data, index) => (
-                    <TableRow key={data.id}>
+                {data?.map((data, index) => (
+                    <TableRow key={index}>
                         <TableCell className="font-medium">{data.sem_id}</TableCell>
 
                         <TableCell className="font-medium">{data.sem_code}</TableCell>
                         <TableCell>{data.sem_name}</TableCell>
-                        <TableCell>{data.ac_year}</TableCell>
+                        <TableCell>{data.ac_id}</TableCell>
+                        <TableCell>{data.start}</TableCell>
+                        <TableCell>{data.end}</TableCell>
+
 
                         {/* <TableCell>{DateTime.fromFormat(data.joining_date, "yyyy-MM-dd HH:mm:ss", { zone: "Asia/Kolkata" }).toFormat("hh:mm a")}</TableCell> */}
 
